@@ -1,10 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
 import { loadSession } from './auth/session';
 import { logInAsAdmin, makeToken, renderWithAuth } from './test/auth';
-import { mockFetch } from './test/mockFetch';
+import { findRequest, mockFetch } from './test/mockFetch';
 
 const quizzes = [
 	{
@@ -78,6 +78,19 @@ describe('Authentication', () => {
 		renderAt('/quizzes');
 
 		expect(await screen.findByText('Admin User')).toBeInTheDocument();
+	});
+
+	it('loads a view with the stored admin token', async () => {
+		const fetchMock = mockFetch({ '/api/quiz': { body: quizzes } });
+		const token = logInAsAdmin();
+		renderWithAuth(<App />, '/quizzes');
+
+		await waitFor(() =>
+			expect(findRequest(fetchMock, 'GET', '/api/quiz')).toBeDefined(),
+		);
+		expect(findRequest(fetchMock, 'GET', '/api/quiz')?.headers.Authorization).toBe(
+			`Bearer ${token}`,
+		);
 	});
 
 	it('logs out and returns to the login page', async () => {
@@ -203,7 +216,7 @@ describe('Sections', () => {
 				for (const text of expectedTexts) {
 					expect(row).toHaveTextContent(text);
 				}
-				expect(fetchMock).toHaveBeenCalledWith(endpoint);
+				expect(findRequest(fetchMock, 'GET', endpoint)).toBeDefined();
 				expect(
 					screen.getByRole('button', { name: createButton }),
 				).toBeInTheDocument();

@@ -82,7 +82,7 @@ The app reads from the following backend endpoints:
 - `/api/world`
 - `/api/crisis-team`
 
-The request pattern is intentionally simple: each section calls the shared `useFetch(url)` hook, which issues a `fetch` call in `useEffect`, checks `response.ok`, converts the response to JSON, and returns `{ data, error }`.
+The request pattern is intentionally simple: each section calls the shared `useFetch(url)` hook, which calls `apiFetch` in `useEffect` and returns `{ data, error }`. `apiFetch` adds the admin token, which the backend requires on every route except sign-in.
 
 If the backend contract changes, update the relevant section component and the proxy target in [vite.config.ts](vite.config.ts) together.
 
@@ -96,7 +96,7 @@ Every page except `/login` requires a signed-in admin.
 
 The token and profile are stored in `localStorage` (`turva-admin-session`) so a reload or a new tab stays signed in. An expired token is dropped on load and checked every minute.
 
-For write requests, use `apiFetch` from [src/api/apiFetch.ts](src/api/apiFetch.ts): it adds the `Authorization: Bearer <token>` header, sends JSON, and throws an `ApiError` with the backend's `error` message. If the backend answers 401, the session ends and the login page says the session expired.
+For every request, reads and writes, use `apiFetch` from [src/api/apiFetch.ts](src/api/apiFetch.ts): it adds the `Authorization: Bearer <token>` header, sends JSON, and throws an `ApiError` with the backend's `error` message. If the backend answers 401, the session ends and the login page says the session expired.
 
 To give someone admin access, set `role = 'admin'` for their user in the database (see the turva-back README).
 
@@ -198,7 +198,7 @@ How the tests are organised:
 
 Current coverage:
 
-- `useFetch`: successful load, HTTP error status, network failure.
+- `useFetch`: successful load, admin token sent, HTTP error status, network failure.
 - `EntityList`: title, column headers, rows, empty list, error message, create/edit/delete callbacks.
 - `formatDate`: valid and invalid input.
 - `App`: redirects from `/` and unknown paths, side navigation, active link, and each view's data and error states.
