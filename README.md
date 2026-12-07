@@ -6,6 +6,8 @@ Turva-admin is the administrative frontend for the TurvaOppi project. It provide
 
 See the detailed implementation handoff in [ProjectGuide.md](ProjectGuide.md).
 
+For the whole TurvaOppi system (all repositories, access, next steps), see [kb/HANDOVER.md](https://github.com/haagahelia/kb/blob/main/HANDOVER.md).
+
 ## What the app does
 
 - Requires an admin sign-in (email code) before any page is shown.

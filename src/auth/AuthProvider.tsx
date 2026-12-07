@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useState,
+	type ReactNode,
+} from 'react';
 import { configureApiAuth } from '../api/apiFetch';
 import { AuthContext, type AuthContextValue } from './authContext';
 import {
@@ -32,7 +39,9 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 	}, []);
 
 	// Give apiFetch the current token, and end the session on a 401.
-	useEffect(() => {
+	// A layout effect, so the token is set before the pages below start
+	// loading their data: their effects run before this component's effects.
+	useLayoutEffect(() => {
 		configureApiAuth(session?.token ?? null, expire);
 		return () => configureApiAuth(null, null);
 	}, [session, expire]);

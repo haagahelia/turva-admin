@@ -1,9 +1,12 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { mockFetch } from '../test/mockFetch';
+import { afterEach, describe, expect, it } from 'vitest';
+import { configureApiAuth } from '../api/apiFetch';
+import { findRequest, mockFetch } from '../test/mockFetch';
 import { useFetch } from './useFetch';
 
 describe('useFetch', () => {
+	afterEach(() => configureApiAuth(null, null));
+
 	it('starts with empty data and no error', () => {
 		mockFetch({ '/api/items': { body: [] } });
 
@@ -24,7 +27,19 @@ describe('useFetch', () => {
 
 		await waitFor(() => expect(result.current.data).toEqual(items));
 		expect(result.current.error).toBeNull();
-		expect(fetchMock).toHaveBeenCalledWith('/api/items');
+		expect(findRequest(fetchMock, 'GET', '/api/items')).toBeDefined();
+	});
+
+	it('sends the admin token with the request', async () => {
+		configureApiAuth('admin-token', null);
+		const fetchMock = mockFetch({ '/api/items': { body: [{ id: 1 }] } });
+
+		const { result } = renderHook(() => useFetch('/api/items'));
+
+		await waitFor(() => expect(result.current.data).toHaveLength(1));
+		expect(findRequest(fetchMock, 'GET', '/api/items')?.headers.Authorization).toBe(
+			'Bearer admin-token',
+		);
 	});
 
 	it('returns an error message when the API answers with an error status', async () => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api/apiFetch';
 
 interface FetchState<T> {
 	data: T[];
@@ -6,7 +7,7 @@ interface FetchState<T> {
 }
 
 /**
- * Fetches a JSON array from the given URL once on mount.
+ * Fetches a JSON array from the given URL once on mount, with the admin token.
  * Returns the received data and an error message if the request failed.
  */
 export const useFetch = <T>(url: string): FetchState<T> => {
@@ -14,17 +15,8 @@ export const useFetch = <T>(url: string): FetchState<T> => {
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
-		fetch(url)
-			.then((response) => {
-				if (!response.ok) {
-					throw new Error(
-						`Request failed with ${response.status}: ${response.statusText}`,
-					);
-				}
-
-				return response.json();
-			})
-			.then((json: T[]) => setData(json))
+		apiFetch<T[]>(url)
+			.then((json) => setData(json))
 			.catch((fetchError: Error) => setError(fetchError.message));
 	}, [url]);
 
